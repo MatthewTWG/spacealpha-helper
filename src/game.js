@@ -6,6 +6,7 @@ function collectService(found, item) {
   if (!found.local && item.localService && item.localService.GameLogic) found.local = item.localService;
   if (!found.data && item.dataService && item.dataService.getPlanetsOfSystem) found.data = item.dataService;
   if (!found.render && item.renderService && item.renderService.starGroup) found.render = item.renderService;
+  if (!found.fleet && item.fleetService && item.fleetService.addScannedFleets) found.fleet = item.fleetService;
   if (found.planets) return;
   if (typeof item.switchSelectedPlanet === 'function') {
     found.planets = item;
@@ -22,7 +23,7 @@ function findServices() {
     const context = element.__ngContext__;
     if (!Array.isArray(context)) continue;
     for (const item of context) collectService(found, item);
-    if (found.local && found.data && found.render && found.planets) return found;
+    if (found.local && found.data && found.render && found.fleet && found.planets) return found;
   }
   return null;
 }
@@ -110,6 +111,7 @@ const Game = {
       const result = await this.services.data.getPlanetsOfSystem(star.group_seed, String(star.group_index));
       if (result && result.planets) {
         this.services.local.update_response_values(result);
+        star.scannedPlanets = result.planets;
         return result;
       }
       const message = (result && result.message) || 'No response';
@@ -118,10 +120,32 @@ const Game = {
     }
   },
 
+  // The same steps as the send fleet button on the game's Empire page. The popup needs the
+  // full planet object, so a planet in another system must be scanned in this page session.
+  openSendFleet(groupIndex, orbitalNumber) {
+    const local = this.services.local;
+    const inCurrentSystem = Number(local.planet.group_index) === groupIndex;
+    const planets = inCurrentSystem ? this.services.render.planetsInView : this.star(groupIndex).scannedPlanets;
+    const target = planets && planets[orbitalNumber];
+    if (!target || target.gas === undefined) return false;
+    local.selectedTarget = target;
+    local.popupService.open('SendFleetPopupComponent');
+    return true;
+  },
+
+  // The same popup as a fleet name in the game's Active fleets list.
+  openFleetControl(fleetId) {
+    const fleet = this.services.fleet.fleets.find(item => item._id === fleetId);
+    if (!fleet) return false;
+    this.services.local.popupService.open('FleetControlPopup', 'Fleet control', fleet);
+    return true;
+  },
+
   // The same request as the game's Empire page: fleets of all owned planets.
   async ownFleets() {
     const fleets = await this.services.data.api_get('empire_fleets');
     if (!Array.isArray(fleets)) throw new Error((fleets && fleets.message) || 'No fleet list');
+    this.services.fleet.addScannedFleets(fleets);
     return fleets;
   },
 };

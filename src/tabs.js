@@ -79,6 +79,7 @@ const TABS = {
   planets: {
     columns: PLANET_COLUMNS,
     selectable: true,
+    rowAction: { name: 'send', header: 'Send', label: 'Send', scans: true },
     rows: state => Ranking.filter(Ranking.build(state.cache), state.settings.filters.planets),
   },
   systems: {
@@ -88,6 +89,7 @@ const TABS = {
   },
   fleets: {
     columns: FLEET_COLUMNS,
+    rowAction: { name: 'fleet', header: 'Fleet', label: 'Open' },
     selectable: false,
     rows: state => Fleets.filter(Fleets.build(state.fleets, state.cache), state.settings.filters.fleets),
   },

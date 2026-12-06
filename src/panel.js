@@ -118,7 +118,7 @@ const Panel = {
     }
     const sort = settings.sorts[settings.tab];
     const rows = sortRows(tab.rows(this.state), sort);
-    const view = { columns: tab.columns, sort, selectable: tab.selectable, rescan: tab.rescan !== false, selected, disabled: running };
+    const view = { columns: tab.columns, sort, selectable: tab.selectable, rescan: tab.rescan !== false, rowAction: tab.rowAction, selected, disabled: running };
     this.state.rows = rows;
     this.state.shownRows = Table.render(this.$('table'), rows, view);
     const systems = Object.keys(cache.systems).length;
@@ -130,6 +130,7 @@ const Panel = {
     if (target.dataset.tab) return this.showTab(target.dataset.tab);
     if (target.dataset.sort) return this.changeSort(target.dataset.sort);
     if (target.dataset.rescan) return this.rescan([Number(target.dataset.rescan)]);
+    if (target.dataset.rowAction) return this.runRowAction(target.dataset.rowAction, target.dataset.row);
     const mapToggle = target.closest('[data-map-toggle]');
     if (mapToggle) return this.toggleMapArea(mapToggle.dataset.mapToggle);
     const actions = {
@@ -203,6 +204,20 @@ const Panel = {
     return this.runPlan(plan);
   },
 
+  runRowAction(name, key) {
+    const row = this.state.shownRows.find(item => item.key === key);
+    if (!row) return;
+    if (name === 'send') return this.sendFleet(row.groupIndex, row.orbitalNumber);
+    if (name === 'fleet' && !Game.openFleetControl(row.key)) this.setMessage('Fleet not found. Reload the fleets.');
+  },
+
+  // Opens the game's send fleet popup. A system that is not scanned in this page session is scanned first.
+  async sendFleet(groupIndex, orbitalNumber) {
+    if (Game.openSendFleet(groupIndex, orbitalNumber)) return;
+    await this.rescan([groupIndex]);
+    if (!Game.openSendFleet(groupIndex, orbitalNumber)) this.setMessage(`Cannot open the send fleet popup for #${groupIndex}-${orbitalNumber}. See the Scanning tab.`);
+  },
+
   rescanSelected() {
     const systems = new Set();
     for (const row of this.state.rows) {
@@ -219,7 +234,7 @@ const Panel = {
     for (const act of ['plan', 'run', 'rescan-selected']) {
       this.$(`[data-act="${act}"]`).disabled = running || (act === 'run' && !this.state.plan);
     }
-    for (const button of this.panel.querySelectorAll('[data-rescan]')) button.disabled = running;
+    for (const button of this.panel.querySelectorAll('[data-rescan], [data-scans]')) button.disabled = running;
   },
 
   setPlanText(text) {

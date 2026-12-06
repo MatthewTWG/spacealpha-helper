@@ -25,7 +25,8 @@ const Table = {
       ? `<th><input type="checkbox" data-act="select-all"${allSelected ? ' checked' : ''}></th>`
       : '';
     const rescan = view.rescan ? '<th>Rescan</th>' : '';
-    return `<tr>${selectAll}${cells.join('')}${rescan}</tr>`;
+    const action = view.rowAction ? `<th>${view.rowAction.header}</th>` : '';
+    return `<tr>${selectAll}${cells.join('')}${rescan}${action}</tr>`;
   },
 
   rescanHtml(row, cost, view) {
@@ -36,6 +37,15 @@ const Table = {
     return `<td><button data-rescan="${row.groupIndex}"${disabled ? ' disabled' : ''}>${label}</button></td>`;
   },
 
+  // A button that can start a scan has data-scans and is disabled while scans run.
+  actionHtml(row, view) {
+    const action = view.rowAction;
+    if (!action) return '';
+    const scans = action.scans ? ' data-scans' : '';
+    const disabled = action.scans && view.disabled ? ' disabled' : '';
+    return `<td><button data-row-action="${action.name}" data-row="${escapeHtml(row.key)}"${scans}${disabled}>${action.label}</button></td>`;
+  },
+
   rowHtml(row, view, cost) {
     const cells = view.columns.map(column => {
       const className = column.className ? column.className(row) : '';
@@ -43,7 +53,7 @@ const Table = {
     });
     const checked = view.selected.has(row.key) ? ' checked' : '';
     const checkbox = view.selectable ? `<td><input type="checkbox" data-select="${escapeHtml(row.key)}"${checked}></td>` : '';
-    return `<tr class="${row.rowClass || ''}">${checkbox}${cells.join('')}${this.rescanHtml(row, cost, view)}</tr>`;
+    return `<tr class="${row.rowClass || ''}">${checkbox}${cells.join('')}${this.rescanHtml(row, cost, view)}${this.actionHtml(row, view)}</tr>`;
   },
 
   render(table, rows, view) {

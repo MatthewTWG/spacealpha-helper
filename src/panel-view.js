@@ -1,9 +1,9 @@
 // Static markup and styles for the panel.
 // Colors and fonts follow the game's Factory page (.factory_sidebar, tab labels, BUILD button).
 const PANEL_CSS = `
-#sam-toggle { position: fixed; top: 8px; right: 8px; z-index: 100000; padding: 6px 16px; background: rgba(1, 14, 25, 0.95); color: #7afafa; border: 2px solid #1a6969; border-radius: 0; cursor: pointer; font: 14px "Lucida Console", Monaco, monospace; letter-spacing: 2px; text-transform: uppercase; }
+#sam-toggle { position: fixed; top: 8px; right: 8px; z-index: 999; padding: 6px 16px; background: rgba(1, 14, 25, 0.95); color: #7afafa; border: 2px solid #1a6969; border-radius: 0; cursor: pointer; font: 14px "Lucida Console", Monaco, monospace; letter-spacing: 2px; text-transform: uppercase; }
 #sam-toggle:hover { color: #00ff7f; background: #002020; }
-#sam-panel { position: fixed; top: 40px; right: 8px; width: min(1100px, 96vw); max-height: 88vh; z-index: 100000; display: none; flex-direction: column; background: rgba(1, 14, 25, 0.95); color: #7afafa; border: 2px solid #1a6969; border-radius: 0; font: 12px "Lucida Console", Monaco, monospace; box-shadow: 0 4px 20px #000c; }
+#sam-panel { position: fixed; top: 40px; right: 8px; width: min(1100px, 96vw); max-height: 88vh; z-index: 999; display: none; flex-direction: column; background: rgba(1, 14, 25, 0.95); color: #7afafa; border: 2px solid #1a6969; border-radius: 0; font: 12px "Lucida Console", Monaco, monospace; box-shadow: 0 4px 20px #000c; }
 #sam-panel.sam-open { display: flex; }
 #sam-panel > * { flex: 0 0 auto; height: auto; }
 #sam-panel > .sam-wrap { flex: 1 1 auto; min-height: 0; }

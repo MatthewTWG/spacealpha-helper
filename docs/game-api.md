@@ -11,6 +11,7 @@ The game is an Angular application. The script reads the services from the `__ng
 | `localService` | has `GameLogic` | game formulas, owned planets, selected planet, user, factory and training queues |
 | `dataService` | has `getPlanetsOfSystem` | requests to the game server |
 | `renderService` | has `starGroup` | star positions, `StarLogic.scanCost`, galaxy camera |
+| `fleetService` | has `addScannedFleets` | fleet objects for the Fleet control popup |
 | planet switcher | has `switchSelectedPlanet` | selecting the scanning planet |
 
 The script sends requests only through `dataService`. The game adds its own headers to each request: `x-access-token` from `localStorage.auth_token`, and `Cookies: psd=<value>`. The `psd` value is the result of the game's automation check. The script does not set or change these headers.
@@ -29,7 +30,23 @@ Notes:
 
 - Queue entries in a scan response have empty `storage`. The real storage of each queued fleet is in the `fleets` list of the same response, matched by `fleet_id`.
 - When the server is busy, a request returns `Request failed: Resource is busy.`
+- The script stores the planets of a scan response in `star.scannedPlanets`, the same as the game's own scan. The galaxy view then shows the system as scanned.
 - Scan responses have `$inc` and `$set` lists. `localService.update_response_values()` applies them, for example the energy cost.
+
+## Send fleet popup
+
+The game opens its send fleet popup with `localService.selectedTarget = planet` and `localService.popupService.open('SendFleetPopupComponent')`. The popup needs the full planet object (`planetType`, `temperature`, `position`, `gas`). The script gets it like the game's Empire page:
+
+- Planet in the system of the selected planet: `renderService.planetsInView[orbital_number]`.
+- Planet in another system: `starGroup.stars[group_index].scannedPlanets[orbital_number]`. This is set only by a scan in the current page session.
+
+Game popups are in the Angular CDK overlay container with z-index 1000. The helper panel uses z-index 999, so game popups show above it. The game page itself uses z-index 2 or lower.
+
+The popup sends the fleet from the selected planet. A mining fleet goes to `/api/sendFleet/-1/{orbital_number}/{group_index}/mine/{tritium|iron}`.
+
+## Fleet control popup
+
+The game's Active fleets list opens `localService.popupService.open('FleetControlPopup', 'Fleet control', fleet)` with a fleet object from `fleetService.fleets`. The Empire page adds the `empire_fleets` response to `fleetService` with `addScannedFleets()`. The script does the same after each fleet load and opens the popup with the fleet object from `fleetService.fleets`.
 
 ## Scan cost
 

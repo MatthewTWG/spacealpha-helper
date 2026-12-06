@@ -17,6 +17,7 @@ function buildRow(logic, planet, context) {
   return {
     key: `${context.groupIndex}:${planet.orbital_number}`,
     groupIndex: context.groupIndex,
+    orbitalNumber: planet.orbital_number,
     resource: planet.planetType === 'gas giant' ? 'tritium' : 'iron',
     richness: logic.gas_giants_tritium_production(planet.gas),
     queueLength: queue.length,

@@ -24,6 +24,7 @@ The line under the tabs shows the row count and short messages, for example the 
   - `Skip systems scanned in last (h)`: `Plan scan` does not include systems with a newer scan. The default is 168 hours (7 days). Cached systems without queue storage data always count as stale, so `Plan scan` always includes them.
 - Requests run one at a time. The script waits 3 seconds after each scan and 3 seconds after each planet switch. When the server reports "Resource is busy", the script waits 5, 10 and then 20 seconds before each new try.
 - On the Scanning tab, `Plan scan` shows the number of scans and the cost for each planet. `Run plan` starts the scans. `Stop` stops after the current scan.
+- The `Send` button on a Planets row opens the game's send fleet popup for that planet. The fleet starts from your selected planet. If the system was not scanned since the last page reload, the button scans it first, with the same rules as `Rescan`. Select the ships and send the fleet in the game's popup.
 - The `Rescan` button on a row and `Rescan selected` scan again from the cheapest planet. These scans use the energy reserve but not the max cost per scan.
 - The Scanning tab shows the plan or the result of the last run, and a scan log, newest first: time, system, scanning planet, EU spent, result (`ok`, `skipped: energy reserve`, `failed: <message>`) and the number of minable planets. The log keeps the last 200 entries of the current page session. A page reload clears it.
 - While scans run, the Scanning tab button shows the progress, for example `Scanning 3/10`.
@@ -82,6 +83,7 @@ One row for each fleet of all your planets. The tab loads the fleets with one re
 - `Queue`: the position of the fleet in the mining queue, from the last scan.
 - `Full in`: the wait for the fleets ahead in the queue plus the time to fill the free storage. The server adds storage in steps of 5 ticks, so the value can be up to 5 minutes off. This is the default sort, soonest first.
 - `Full at`: the local date and time when the fleet is full.
+- `Open`: opens the game's Fleet control popup for the fleet.
 
 ### My planets
 
